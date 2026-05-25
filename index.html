@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORKA — No Sigas Rutas Fijas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #212529;
+    --verde: #1b4332;
+    --verde-light: #2d6a4f;
+    --naranja: #d16200;
+    --naranja-light: #f07a10;
+    --crema: #f5f0e8;
+    --gris: #6c757d;
+    --blanco: #ffffff;
+    --sombra: 0 4px 24px rgba(33,37,41,0.12);
+    --radio: 12px;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--crema);
+    color: var(--negro);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ===================== NAVBAR ===================== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: rgba(33,37,41,0.97);
+    backdrop-filter: blur(12px);
+    padding: 0 1.5rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .nav-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .nav-brand {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    color: var(--naranja);
+    letter-spacing: 3px;
+  }
+
+  .nav-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    transition: var(--transition);
+    letter-spacing: 0.5px;
+  }
+
+  .nav-links a:hover {
+    color: var(--naranja);
+    background: rgba(209,98,0,0.12);
+  }
+
+  .nav-cta {
+    background: var(--naranja) !important;
+    color: white !important;
+    padding: 0.5rem 1.1rem !important;
+    font-weight: 700 !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--naranja-light) !important;
+  }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: white;
+    transition: var(--transition);
+    border-radius: 2px;
+  }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(33,37,41,0.98);
+    z-index: 999;
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-menu.open { display: flex; }
+
+  .mobile-menu a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    transition: var(--transition);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .mobile-menu a:hover { color: var(--naranja); background: rgba(209,98,0,0.1); }
+
+  /* ===================== HERO ===================== */
+  #inicio {
+    min-height: 100vh;
+    background: var(--negro);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 64px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 30%, rgba(27,67,50,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(209,98,0,0.15) 0%, transparent 55%),
+      linear-gradient(160deg, #0d1f17 0%, #212529 50%, #1a1410 100%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    max-width: 900px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(209,98,0,0.15);
+    border: 1px solid rgba(209,98,0,0.4);
+    color: var(--naranja-light);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--naranja);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 14vw, 9rem);
+    color: white;
+    line-height: 0.9;
+    letter-spacing: 4px;
+    margin-bottom: 0.5rem;
+    animation: fadeInUp 0.9s ease 0.1s both;
+  }
+
+  .hero-title span { color: var(--naranja); }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 4vw, 2.2rem);
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 6px;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.9s ease 0.2s both;
+  }
+
+  .hero-desc {
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    color: rgba(255,255,255,0.6);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    animation: fadeInUp 0.9s ease 0.3s both;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.9s ease 0.4s both;
+  }
+
+  .btn-primary {
+    background: var(--naranja);
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    transition: var(--transition);
+    border: 2px solid var(--naranja);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--naranja-light);
+    border-color: var(--naranja-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(209,98,0,0.4);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    border: 2px solid rgba(255,255,255,0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-secondary:hover {
+    border-color: white;
+    background: rgba(255,255,255,0.07);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 2rem;
+    animation: fadeInUp 1s ease 0.5s both;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--naranja);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    margin-top: 0.25rem;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===================== SECTIONS ===================== */
+  section { padding: 5rem 1.5rem; }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--naranja);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-tag::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--naranja);
+    border-radius: 2px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--negro);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .section-title.light { color: white; }
+
+  .section-desc {
+    font-size: 1rem;
+    color: var(--gris);
+    max-width: 560px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .section-desc.light { color: rgba(255,255,255,0.6); }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ===================== LOCKERS / CODES ===================== */
+  #lockers { background: var(--negro); }
+
+  .lockers-header { margin-bottom: 3rem; }
+
+  .locker-locations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .locker-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radio);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+  }
+
+  .locker-card:hover {
+    border-color: var(--naranja);
+    background: rgba(209,98,0,0.07);
+    transform: translateY(-3px);
+  }
+
+  .locker-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--naranja);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .locker-info h4 {
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .locker-info p {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+  }
+
+  .code-module {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 2.5rem;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .code-module h3 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .code-module p {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.88rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .code-input-row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  #code-input {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 0.85rem 1.25rem;
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: var(--transition);
+    outline: none;
+  }
+
+  #code-input::placeholder { color: rgba(255,255,255,0.25); }
+
+  #code-input:focus { border-color: var(--naranja); background: rgba(209,98,0,0.08); }
+
+  #code-btn {
+    background: var(--naranja);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    font-family: var(--font-body);
+  }
+
+  #code-btn:hover { background: var(--naranja-light); transform: translateY(-1px); }
+
+  #code-result {
+    margin-top: 1.25rem;
+    min-height: 2rem;
+  }
+
+  .result-success {
+    background: rgba(27,67,50,0.5);
+    border: 1px solid rgba(45,106,79,0.6);
+    border-radius: 10px;
+    padding: 1.25rem;
+    animation: fadeInUp 0.4s ease;
+  }
+
+  .result-success h4 {
+    color: #6ee7b7;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-success p {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .coupon-code {
+    display: inline-block;
+    background: var(--naranja);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .result-error {
+    background: rgba(209,98,0,0.1);
+    border: 1px solid rgba(209,98,0,0.3);
+    border-radius: 10px;
+    padding: 1.25rem;
+    animation: shake 0.4s ease;
+  }
+
+  .result-error p { color: rgba(255,255,255,0.7); font-size: 0.88rem; }
+  .result-error span { color: var(--naranja-light); font-weight: 700; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  /* ===================== RUTAS ===================== */
+  #rutas { background: var(--crema); }
+
+  .rutas-header { margin-bottom: 3rem; }
+
+  .rutas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .ruta-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    transition: var(--transition);
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .ruta-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 48px rgba(33,37,41,0.15);
+  }
+
+  .ruta-img {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .ruta-img-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.5s ease;
+  }
+
+  .ruta-card:hover .ruta-img-bg { transform: scale(1.05); }
+
+  .ruta-cusco .ruta-img-bg {
+    background: linear-gradient(135deg, #2d4a1e 0%, #1b4332 40%, #0d2b1d 100%);
+  }
+
+  .ruta-huaraz .ruta-img-bg {
+    background: linear-gradient(135deg, #1a3a5c 0%, #264e70 40%, #0d2035 100%);
+  }
+
+  .ruta-mancora .ruta-img-bg {
+    background: linear-gradient(135deg, #7c4a1e 0%, #b35a10 40%, #e07820 100%);
+  }
+
+  .ruta-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 60%);
+  }
+
+  .ruta-img-content {
+    position: relative;
+    z-index: 1;
+    padding: 1.25rem;
+    width: 100%;
+  }
+
+  .ruta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    color: white;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.25);
+    margin-bottom: 0.5rem;
+  }
+
+  .ruta-img-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: white;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  /* SVG scene illustrations inside ruta cards */
+  .ruta-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.35;
+  }
+
+  .ruta-body { padding: 1.5rem; }
+
+  .ruta-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .ruta-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--gris);
+    font-family: var(--font-mono);
+  }
+
+  .ruta-meta-item span { color: var(--negro); font-weight: 600; }
+
+  .ruta-desc {
+    font-size: 0.88rem;
+    color: var(--gris);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .ruta-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .highlight-tag {
+    background: rgba(27,67,50,0.08);
+    color: var(--verde);
+    font-size: 0.72rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 100px;
+    font-weight: 600;
+    border: 1px solid rgba(27,67,50,0.15);
+  }
+
+  .btn-maps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    background: var(--verde);
+    color: white;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.88rem;
+    transition: var(--transition);
+    border: 2px solid var(--verde);
+  }
+
+  .btn-maps:hover {
+    background: var(--verde-light);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(27,67,50,0.35);
+  }
+
+  /* ===================== MURO VIAJEROS ===================== */
+  #muro { background: var(--negro); }
+
+  .muro-header { margin-bottom: 2.5rem; }
+
+  .counter-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(209,98,0,0.12);
+    border: 1px solid rgba(209,98,0,0.3);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .counter-num {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--naranja);
+    line-height: 1;
+    min-width: 70px;
+    transition: var(--transition);
+  }
+
+  .counter-text {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .counter-text strong { color: white; display: block; }
+
+  .muro-form {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .muro-form h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-field label {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: white;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition);
+    resize: none;
+  }
+
+  .form-field input::placeholder,
+  .form-field textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  .form-field input:focus,
+  .form-field textarea:focus,
+  .form-field select:focus {
+    border-color: var(--naranja);
+    background: rgba(209,98,0,0.08);
+  }
+
+  .form-field select option { background: var(--negro); }
+
+  .form-field.full { grid-column: 1 / -1; }
+
+  .form-field textarea { min-height: 100px; }
+
+  .btn-submit {
+    background: var(--naranja);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.9rem 1.75rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .btn-submit:hover { background: var(--naranja-light); transform: translateY(-2px); }
+
+  .muro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .muro-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 1.5rem;
+    transition: var(--transition);
+    animation: fadeInUp 0.5s ease;
+  }
+
+  .muro-card:hover {
+    border-color: rgba(209,98,0,0.4);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .muro-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .muro-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .muro-card-info h4 { color: white; font-weight: 700; font-size: 0.92rem; }
+
+  .muro-destino {
+    color: var(--naranja);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .muro-historia {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    font-style: italic;
+  }
+
+  .muro-fecha {
+    display: block;
+    color: rgba(255,255,255,0.25);
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    margin-top: 1rem;
+  }
+
+  /* ===================== TIPS / FOOTER ===================== */
+  #tips { background: var(--crema); }
+
+  .tips-header { margin-bottom: 3rem; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 4rem;
+  }
+
+  .tip-card {
+    background: white;
+    border-radius: 14px;
+    padding: 1.75rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: var(--transition);
+  }
+
+  .tip-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+
+  .tip-region {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(27,67,50,0.08);
+    color: var(--verde);
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    border: 1px solid rgba(27,67,50,0.15);
+    margin-bottom: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .tip-card h4 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--negro);
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+  }
+
+  .tip-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .tip-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--gris);
+    line-height: 1.5;
+  }
+
+  .tip-list li::before {
+    content: '→';
+    color: var(--naranja);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+
+  .suscripcion-box {
+    background: var(--verde);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .suscripcion-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 300px;
+    height: 300px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+
+  .suscripcion-box h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+
+  .suscripcion-box p {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+  }
+
+  .suscripcion-form {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 440px;
+    margin: 0 auto;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #sub-email {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 0.85rem 1.25rem;
+    color: white;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    outline: none;
+    transition: var(--transition);
+  }
+
+  #sub-email::placeholder { color: rgba(255,255,255,0.4); }
+  #sub-email:focus { border-color: white; background: rgba(255,255,255,0.15); }
+
+  #sub-btn {
+    background: var(--naranja);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+
+  #sub-btn:hover { background: var(--naranja-light); transform: translateY(-1px); }
+
+  #sub-msg { margin-top: 1rem; font-size: 0.88rem; color: rgba(255,255,255,0.8); }
+
+  /* ===================== FOOTER ===================== */
+  footer {
+    background: var(--negro);
+    padding: 3rem 1.5rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .footer-brand h2 {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    color: var(--naranja);
+    letter-spacing: 4px;
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-brand .tagline {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-brand p {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .social-btn {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .social-btn:hover {
+    background: var(--naranja);
+    color: white;
+    border-color: var(--naranja);
+    transform: translateY(-2px);
+  }
+
+  .footer-col h4 {
+    color: white;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .footer-col ul li a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: var(--transition);
+  }
+
+  .footer-col ul li a:hover { color: var(--naranja); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-bottom p {
+    color: rgba(255,255,255,0.3);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+  }
+
+  .footer-bottom span { color: var(--naranja); }
+
+  /* ===================== SCROLL INDICATOR ===================== */
+  .scroll-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 1.5rem;
+    width: 44px;
+    height: 44px;
+    background: var(--naranja);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    font-size: 1.1rem;
+    transition: var(--transition);
+    z-index: 900;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(209,98,0,0.4);
+  }
+
+  .scroll-top.visible { opacity: 1; pointer-events: all; }
+  .scroll-top:hover { background: var(--naranja-light); transform: translateY(-3px); }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+
+    .form-grid { grid-template-columns: 1fr; }
+
+    .footer-top {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .hero-stats { gap: 2rem; }
+
+    .code-input-row { flex-direction: column; }
+
+    .footer-bottom { flex-direction: column; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    section { padding: 3.5rem 1rem; }
+    .hero-stats { gap: 1.5rem; }
+    .stat-num { font-size: 2rem; }
+  }
+
+  /* ===================== UTILITIES ===================== */
+  .text-center { text-align: center; }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav>
+  <a href="#inicio" class="nav-logo">
+    <img src="magenes/logo.jpeg.jpeg" alt="ORKA Logo" style="height: 48px; width: auto; object-fit: contain">
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#lockers">Códigos</a></li>
+    <li><a href="#rutas">Rutas</a></li>
+    <li><a href="#muro">Muro</a></li>
+    <li><a href="#tips">Tips</a></li>
+    <li><a href="#muro" class="nav-cta">Únete</a></li>
+  </ul>
+
+  <div class="hamburger" onclick="toggleMenu()" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Menú móvil -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#inicio" onclick="closeMobileMenu()">🏠 Inicio</a>
+  <a href="#lockers" onclick="closeMobileMenu()">🔑 Códigos Locker</a>
+  <a href="#rutas" onclick="closeMobileMenu()">🗺️ Rutas del Perú</a>
+  <a href="#muro" onclick="closeMobileMenu()">📖 Muro de Viajeros</a>
+  <a href="#tips" onclick="closeMobileMenu()">🎒 Tips de Viaje</a>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-title">NO<br><span>SIGAS</span><br>RUTAS</div>
+    <div class="hero-subtitle">FIJAS</div>
+    <p class="hero-desc">
+      Cada mochila ORKA guarda historias reales de viajeros que lo dejaron todo por el Perú. ¿Cuál será la tuya?
+    </p>
+    <div class="hero-btns">
+      <a href="#rutas" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h18M13 6l6 6-6 6"/></svg>
+        Explorar Rutas
+      </a>
+      <a href="#lockers" class="btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Tengo un Código
+      </a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num" id="stat-viajes">247</div>
+      <div class="stat-label">Viajes Registrados</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Sedes de Lockers</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Rutas por Descubrir</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LOCKERS / CÓDIGOS ===================== -->
+<section id="lockers">
+  <div class="container">
+    <div class="lockers-header fade-in">
+      <div class="section-tag">Sistema BTL — Lockers Físicos</div>
+      <h2 class="section-title light">DESBLOQUEA<br>TU VIAJE</h2>
+      <p class="section-desc light">Encuentra los lockers ORKA en estos puntos del Perú. Escanea el QR o ingresa el código que encontraste para desbloquear tu descuento exclusivo.</p>
+    </div>
+
+    <div class="locker-locations fade-in">
+      <div class="locker-card">
+        <div class="locker-icon">🛍️</div>
+        <div class="locker-info">
+          <h4>Larcomar</h4>
+          <p>Miraflores, Lima</p>
+        </div>
+      </div>
+      <div class="locker-card">
+        <div class="locker-icon">✈️</div>
+        <div class="locker-info">
+          <h4>Aeropuerto Jorge Chávez</h4>
+          <p>Callao, Lima</p>
+        </div>
+      </div>
+      <div class="locker-card">
+        <div class="locker-icon">🏔️</div>
+        <div class="locker-info">
+          <h4>Plaza de Armas Cusco</h4>
+          <p>Cusco, Perú</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-module fade-in">
+      <h3>INGRESA TU CÓDIGO</h3>
+      <p>¿Encontraste un locker ORKA? Digita aquí el código que aparece en él para desbloquear tu descuento especial y unirte a la comunidad de viajeros.</p>
+      <div class="code-input-row">
+        <input type="text" id="code-input" placeholder="VIAJE..." maxlength="10" autocomplete="off" spellcheck="false">
+        <button id="code-btn" onclick="verificarCodigo()">VALIDAR</button>
+      </div>
+      <div id="code-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RUTAS ===================== -->
+<section id="rutas">
+  <div class="container">
+    <div class="rutas-header fade-in">
+      <div class="section-tag">Descubre el Perú Profundo</div>
+      <h2 class="section-title">RUTAS<br>RECOMENDADAS</h2>
+      <p class="section-desc">Tres aventuras auténticas por el Perú. Sin itinerarios fijos, sin tours masivos. Solo tú, tu mochila ORKA y el camino.</p>
+    </div>
+
+    <div class="rutas-grid">
+      <!-- Ruta 1: Cusco -->
+      <div class="ruta-card fade-in">
+        <div class="ruta-img ruta-cusco">
+          <div class="ruta-img-bg">
+            <svg class="ruta-scene" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="200" fill="none"/>
+              <!-- Montañas Cusco -->
+              <polygon points="0,200 80,60 160,200" fill="rgba(255,255,255,0.08)"/>
+              <polygon points="80,200 180,40 280,200" fill="rgba(255,255,255,0.06)"/>
+              <polygon points="180,200 300,70 400,200" fill="rgba(255,255,255,0.09)"/>
+              <!-- Sol Inca -->
+              <circle cx="340" cy="50" r="25" fill="rgba(255,200,50,0.2)"/>
+              <circle cx="340" cy="50" r="18" fill="rgba(255,200,50,0.15)"/>
+              <!-- Machu Picchu silueta -->
+              <rect x="120" y="120" width="8" height="30" fill="rgba(255,255,255,0.12)"/>
+              <rect x="132" y="110" width="8" height="40" fill="rgba(255,255,255,0.12)"/>
+              <rect x="144" y="115" width="12" height="35" fill="rgba(255,255,255,0.12)"/>
+              <polygon points="120,120 128,110 136,120" fill="rgba(255,255,255,0.1)"/>
+              <polygon points="132,110 140,98 148,110" fill="rgba(255,255,255,0.1)"/>
+            </svg>
+          </div>
+          <div class="ruta-img-overlay"></div>
+          <div class="ruta-img-content">
+            <div class="ruta-tag">☀️ SIERRA SUR</div>
+            <div class="ruta-img-title">RUTA DEL<br>SOL INKA</div>
+          </div>
+        </div>
+        <div class="ruta-body">
+          <div class="ruta-meta">
+            <div class="ruta-meta-item">📍 <span>Cusco</span></div>
+            <div class="ruta-meta-item">⏱️ <span>7-10 días</span></div>
+            <div class="ruta-meta-item">🎯 <span>Nivel moderado</span></div>
+          </div>
+          <p class="ruta-desc">Desde la Plaza de Armas de Cusco hasta Machu Picchu pasando por el Valle Sagrado. Visita Pisac, Ollantaytambo y el Camino Inca sin seguir horarios fijos.</p>
+          <div class="ruta-highlights">
+            <span class="highlight-tag">Machu Picchu</span>
+            <span class="highlight-tag">Valle Sagrado</span>
+            <span class="highlight-tag">Camino Inca</span>
+            <span class="highlight-tag">Pisac</span>
+            <span class="highlight-tag">Ollantaytambo</span>
+          </div>
+          <a href="https://www.google.com/maps/dir/Plaza+de+Armas,+Cusco,+Per%C3%BA/Machu+Picchu,+Aguas+Calientes,+Per%C3%BA/@-13.3005,-72.1169,10z" target="_blank" rel="noopener noreferrer" class="btn-maps">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ver Ruta en Google Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- Ruta 2: Huaraz -->
+      <div class="ruta-card fade-in">
+        <div class="ruta-img ruta-huaraz">
+          <div class="ruta-img-bg">
+            <svg class="ruta-scene" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="200" fill="none"/>
+              <!-- Nevados -->
+              <polygon points="50,200 130,30 210,200" fill="rgba(255,255,255,0.12)"/>
+              <polygon points="130,30 145,15 160,30" fill="white" opacity="0.3"/>
+              <polygon points="150,200 230,50 310,200" fill="rgba(255,255,255,0.09)"/>
+              <polygon points="230,50 245,32 260,50" fill="white" opacity="0.25)"/>
+              <polygon points="270,200 340,80 400,200" fill="rgba(255,255,255,0.07)"/>
+              <!-- Lago -->
+              <ellipse cx="200" cy="175" rx="70" ry="12" fill="rgba(100,180,255,0.15)"/>
+              <!-- Estrellas -->
+              <circle cx="350" cy="30" r="2" fill="white" opacity="0.5"/>
+              <circle cx="30" cy="50" r="1.5" fill="white" opacity="0.4"/>
+              <circle cx="380" cy="70" r="1.5" fill="white" opacity="0.35"/>
+            </svg>
+          </div>
+          <div class="ruta-img-overlay"></div>
+          <div class="ruta-img-content">
+            <div class="ruta-tag">🏔️ CORDILLERA BLANCA</div>
+            <div class="ruta-img-title">TRAVESÍA<br>ANDINA</div>
+          </div>
+        </div>
+        <div class="ruta-body">
+          <div class="ruta-meta">
+            <div class="ruta-meta-item">📍 <span>Huaraz, Áncash</span></div>
+            <div class="ruta-meta-item">⏱️ <span>5-8 días</span></div>
+            <div class="ruta-meta-item">🎯 <span>Nivel exigente</span></div>
+          </div>
+          <p class="ruta-desc">La Cordillera Blanca te espera con el nevado Huascarán (6,768 msnm), la Laguna 69 de turquesa imposible y el Parque Nacional Huascarán en toda su grandeza.</p>
+          <div class="ruta-highlights">
+            <span class="highlight-tag">Laguna 69</span>
+            <span class="highlight-tag">Huascarán</span>
+            <span class="highlight-tag">Llanganuco</span>
+            <span class="highlight-tag">Santa Cruz Trek</span>
+          </div>
+          <a href="https://www.google.com/maps/dir/Huaraz,+Per%C3%BA/Laguna+69,+Per%C3%BA/@-9.1505,-77.6169,10z" target="_blank" rel="noopener noreferrer" class="btn-maps">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ver Ruta en Google Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- Ruta 3: Máncora -->
+      <div class="ruta-card fade-in">
+        <div class="ruta-img ruta-mancora">
+          <div class="ruta-img-bg">
+            <svg class="ruta-scene" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+              <rect width="400" height="200" fill="none"/>
+              <!-- Olas -->
+              <path d="M0 140 Q50 120 100 140 Q150 160 200 140 Q250 120 300 140 Q350 160 400 140 L400 200 L0 200Z" fill="rgba(255,255,255,0.08)"/>
+              <path d="M0 160 Q60 145 120 160 Q180 175 240 160 Q300 145 360 160 L400 155 L400 200 L0 200Z" fill="rgba(255,255,255,0.06)"/>
+              <!-- Sol poniente -->
+              <circle cx="200" cy="80" r="40" fill="rgba(255,200,80,0.2)"/>
+              <circle cx="200" cy="80" r="28" fill="rgba(255,160,50,0.2)"/>
+              <!-- Palmera silueta -->
+              <rect x="60" y="100" width="6" height="70" fill="rgba(255,255,255,0.15)" transform="rotate(-8 63 135)"/>
+              <path d="M63 100 C63 100 40 85 35 70 C50 75 65 90 63 100" fill="rgba(255,255,255,0.12)"/>
+              <path d="M63 100 C63 100 85 82 90 65 C75 72 62 88 63 100" fill="rgba(255,255,255,0.12)"/>
+            </svg>
+          </div>
+          <div class="ruta-img-overlay"></div>
+          <div class="ruta-img-content">
+            <div class="ruta-tag">🌊 COSTA NORTE</div>
+            <div class="ruta-img-title">RUTA DEL<br>NORTE LIBRE</div>
+          </div>
+        </div>
+        <div class="ruta-body">
+          <div class="ruta-meta">
+            <div class="ruta-meta-item">📍 <span>Máncora, Piura</span></div>
+            <div class="ruta-meta-item">⏱️ <span>4-7 días</span></div>
+            <div class="ruta-meta-item">🎯 <span>Nivel fácil</span></div>
+          </div>
+          <p class="ruta-desc">Playas salvajes, surf en Órganos, ceviche en el puerto de Paita y atardeceres de otro mundo en Máncora. El norte peruano sin filtros, sin tour operators.</p>
+          <div class="ruta-highlights">
+            <span class="highlight-tag">Máncora Beach</span>
+            <span class="highlight-tag">Punta Sal</span>
+            <span class="highlight-tag">Los Órganos</span>
+            <span class="highlight-tag">Huancabamba</span>
+          </div>
+          <a href="https://www.google.com/maps/dir/Piura,+Peru/M%C3%A1ncora,+Peru/@-4.4035,-80.9535,9z" target="_blank" rel="noopener noreferrer" class="btn-maps">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ver Ruta en Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MURO DE VIAJEROS ===================== -->
+<section id="muro">
+  <div class="container">
+    <div class="muro-header fade-in">
+      <div class="section-tag" style="color: var(--naranja);">Comunidad ORKA</div>
+      <h2 class="section-title light">MURO DE<br>VIAJEROS</h2>
+      <p class="section-desc light">Historias reales de peruanos que rompieron sus itinerarios. Cada historia es una mochila llena de vivencias.</p>
+    </div>
+
+    <div class="counter-banner fade-in">
+      <div class="counter-num" id="viaje-counter">247</div>
+      <div class="counter-text">
+        <strong>Viajes Registrados por el Perú</strong>
+        ¡Tú podrías ser el siguiente en el muro!
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="muro-form fade-in">
+      <h3>📌 FIJA TU HISTORIA</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Tu nombre</label>
+          <input type="text" id="muro-nombre" placeholder="Ej: Carlos Quispe">
+        </div>
+        <div class="form-field">
+          <label>Destino peruano</label>
+          <select id="muro-destino">
+            <option value="" disabled selected>Selecciona tu destino</option>
+            <option>Cusco — Machu Picchu</option>
+            <option>Huaraz — Cordillera Blanca</option>
+            <option>Máncora — Costa Norte</option>
+            <option>Iquitos — Amazonía</option>
+            <option>Chanchamayo — Selva Central</option>
+            <option>Arequipa — Cañón del Colca</option>
+            <option>Puno — Lago Titicaca</option>
+            <option>Lima — Circuito Mágico</option>
+            <option>Paracas — Islas Ballestas</option>
+            <option>Cajamarca — Norte Andino</option>
+            <option>Otro destino peruano</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Tu historia (máx. 280 caracteres)</label>
+          <textarea id="muro-historia" placeholder="Cuéntanos qué pasó cuando dejaste de seguir el itinerario..." maxlength="280"></textarea>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="agregarHistoria()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h18M13 6l6 6-6 6"/></svg>
+        Fijar mi Historia en el Muro
+      </button>
+      <div id="form-msg" style="margin-top: 0.75rem; font-size: 0.85rem;"></div>
+    </div>
+
+    <!-- Grid de historias -->
+    <div class="muro-grid" id="muro-grid">
+      <!-- Las historias se cargan dinámicamente -->
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TIPS ===================== -->
+<section id="tips">
+  <div class="container">
+    <div class="tips-header fade-in">
+      <div class="section-tag">Viaja Ligero, Vive Más</div>
+      <h2 class="section-title">TIPS PARA<br>EMPACAR</h2>
+      <p class="section-desc">El Perú tiene tres mundos climáticos. Tu mochila ORKA debe estar lista para todos. Aquí van los secretos de los viajeros más experimentados.</p>
+    </div>
+
+    <div class="tips-grid fade-in">
+      <div class="tip-card">
+        <span class="tip-region">❄️ Sierra</span>
+        <h4>ANDES Y ALTIPLANO</h4>
+        <ul class="tip-list">
+          <li>Capas térmicas sobre ropa de algodón: sierra cambia de 0°C a 20°C en un día</li>
+          <li>Lluvia inesperada: lleva siempre poncho compacto de silicona que pesa 80g</li>
+          <li>Zapatos de gore-tex o impermeables para barro en temporada de lluvias</li>
+          <li>Pastillas para el soroche o mate de coca apenas llegues a más de 3,000 msnm</li>
+          <li>Protector solar SPF 50+ obligatorio: la radiación UV en la sierra duplica</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <span class="tip-region">🌿 Selva</span>
+        <h4>AMAZONÍA Y SELVA</h4>
+        <ul class="tip-list">
+          <li>Ropa de secado rápido y colores claros: el calor y la humedad son constantes</li>
+          <li>Repelente con DEET al 40%+ para mosquitos y jejenes en zonas húmedas</li>
+          <li>Solo lleva lo que cargues tú solo: mochila máximo 12-15 kg para rutas largas</li>
+          <li>Bolsas impermeables para documentos, cámara y electrónicos dentro de la mochila</li>
+          <li>Botella filtradora o pastillas potabilizadoras: el agua de ríos puede contener parásitos</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <span class="tip-region">🌊 Costa</span>
+        <h4>LITORAL PERUANO</h4>
+        <ul class="tip-list">
+          <li>Lima tiene garúa casi todo el año: una chompita liviana siempre en la mochila</li>
+          <li>Norte (Máncora): ropa ligera, traje de baño, ojotas y bloqueador solar marino</li>
+          <li>Sur (Paracas, Ica): viento constante y arena — lleva pañuelo o buff en la mochila</li>
+          <li>Snacks andinos ligeros: frutos secos, quinua tostada y maíz cancha para los trayectos</li>
+          <li>Powerbank de al menos 20,000 mAh para rutas sin electricidad en playas remotas</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Suscripción -->
+    <div class="suscripcion-box fade-in">
+      <h3>¿QUIERES SER EL PRIMERO EN SABER?</h3>
+      <p>Regístrate y recibe alertas exclusivas de nuevos campamentos secretos ORKA en el Perú, rutas ocultas y códigos de descuento antes que nadie.</p>
+      <div class="suscripcion-form">
+        <input type="email" id="sub-email" placeholder="tu@correo.com">
+        <button id="sub-btn" onclick="suscribirse()">QUIERO SABER</button>
+      </div>
+      <div id="sub-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2>ORKA</h2>
+        <p class="tagline">NO SIGAS RUTAS FIJAS</p>
+        <p>Mochilas de viaje diseñadas para viajeros peruanos que buscan experiencias auténticas, sin itinerarios y con toda la aventura del Perú en la espalda.</p>
+        <div class="footer-socials">
+          <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="social-btn" title="TikTok ORKA">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.69a8.17 8.17 0 0 0 4.78 1.52V6.73a4.85 4.85 0 0 1-1.02-.04z"/></svg>
+          </a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener" class="social-btn" title="Instagram ORKA">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener" class="social-btn" title="YouTube ORKA">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.93-1.94C17.89 5 12 5 12 5s-5.89 0-7.65.25a2.75 2.75 0 0 0-1.93 1.94A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.93 1.94C6.11 19 12 19 12 19s5.89 0 7.65-.25a2.75 2.75 0 0 0 1.93-1.94A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explorar</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#rutas">Rutas del Perú</a></li>
+          <li><a href="#muro">Muro de Viajeros</a></li>
+          <li><a href="#tips">Tips de Viaje</a></li>
+          <li><a href="#lockers">Códigos Locker</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sedes Locker</h4>
+        <ul>
+          <li><a href="https://www.google.com/maps/search/Larcomar+Miraflores+Lima" target="_blank">Larcomar — Lima</a></li>
+          <li><a href="https://www.google.com/maps/search/Aeropuerto+Jorge+Chavez+Lima" target="_blank">Aeropuerto Jorge Chávez</a></li>
+          <li><a href="https://www.google.com/maps/search/Plaza+de+Armas+Cusco" target="_blank">Plaza de Armas — Cusco</a></li>
+          <li><a href="https://www.tiktok.com" target="_blank">TikTok ORKA</a></li>
+          <li><a href="https://www.instagram.com" target="_blank">Instagram ORKA</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 <span>ORKA</span> — Todos los derechos reservados. Hecho con amor en el Perú 🇵🇪</p>
+      <p>Una campaña <span>transmedia</span> para viajeros que no siguen rutas fijas.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Botón scroll top -->
+<button class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Volver arriba">↑</button>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+  // ===== HISTORIAS PRECARGADAS =====
+  const historiasBase = [
+    {
+      nombre: "Lara M.",
+      destino: "Selva Central — Chanchamayo",
+      historia: "Un día decidí ir de viaje sin rumbo, sin ruta fija. Al llegar a la terminal, compré el primer pasaje disponible: Chanchamayo. En la selva me conecté conmigo misma. Un desgaste físico que valió cada minuto. Los mejores momentos no estaban en ningún plan.",
+      fecha: "Abr 2026",
+      color: "#1b4332"
+    },
+    {
+      nombre: "Diego R.",
+      destino: "Cusco — Barrio de San Blas",
+      historia: "Me perdí en los callejones de San Blas buscando el hostal. Terminé invitado a una chicha morada en casa de una familia local. Pasé 4 horas escuchando historias del abuelo que había construido su casa con piedras del Inca. Nunca llegué al hostal. No lo lamenté.",
+      fecha: "Mar 2026",
+      color: "#d16200"
+    },
+    {
+      nombre: "Camila F.",
+      destino: "Huaraz — Laguna 69",
+      historia: "El tour decía 6 horas. Yo tardé 9 porque me detuve a fotografiar cada flor de puna. El guía ya se había ido. Llegué sola a la cima, con el turquesa de la laguna para mí sola por 20 minutos. Eso no tiene precio ni itinerario posible.",
+      fecha: "Feb 2026",
+      color: "#264e70"
+    }
+  ];
+
+  let totalViajes = 247;
+
+  function renderHistorias(historias) {
+    const grid = document.getElementById('muro-grid');
+    grid.innerHTML = '';
+    historias.forEach(h => {
+      const inicial = h.nombre.charAt(0).toUpperCase();
+      const card = document.createElement('div');
+      card.className = 'muro-card';
+      card.innerHTML = `
+        <div class="muro-card-header">
+          <div class="muro-avatar" style="background: ${h.color};">${inicial}</div>
+          <div class="muro-card-info">
+            <h4>${h.nombre}</h4>
+            <div class="muro-destino">📍 ${h.destino}</div>
+          </div>
+        </div>
+        <p class="muro-historia">"${h.historia}"</p>
+        <span class="muro-fecha">📅 ${h.fecha}</span>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // Cargar historias al inicio
+  renderHistorias(historiasBase);
+  let todasHistorias = [...historiasBase];
+
+  function agregarHistoria() {
+    const nombre = document.getElementById('muro-nombre').value.trim();
+    const destino = document.getElementById('muro-destino').value;
+    const historia = document.getElementById('muro-historia').value.trim();
+    const msg = document.getElementById('form-msg');
+
+    if (!nombre || !destino || !historia) {
+      msg.innerHTML = '<span style="color: #f87171;">⚠️ Por favor completa todos los campos antes de fijar tu historia.</span>';
+      return;
+    }
+
+    if (historia.length < 30) {
+      msg.innerHTML = '<span style="color: #f87171;">⚠️ Tu historia debe tener al menos 30 caracteres. ¡Cuéntanos más!</span>';
+      return;
+    }
+
+    const colors = ['#d16200', '#1b4332', '#264e70', '#7c4a1e', '#5b2d8e', '#0d5c63'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    const now = new Date();
+    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const fecha = `${meses[now.getMonth()]} ${now.getFullYear()}`;
+
+    const nuevaHistoria = { nombre, destino, historia, fecha, color: randomColor };
+    todasHistorias.unshift(nuevaHistoria);
+
+    // Actualizar counter
+    totalViajes++;
+    const counterEl = document.getElementById('viaje-counter');
+    const statEl = document.getElementById('stat-viajes');
+    counterEl.textContent = totalViajes;
+    if (statEl) statEl.textContent = totalViajes;
+
+    // Render actualizado
+    renderHistorias(todasHistorias);
+
+    // Limpiar formulario
+    document.getElementById('muro-nombre').value = '';
+    document.getElementById('muro-destino').value = '';
+    document.getElementById('muro-historia').value = '';
+
+    msg.innerHTML = '<span style="color: #6ee7b7;">✅ ¡Tu historia ha sido fijada en el muro! Gracias por ser parte de la comunidad ORKA.</span>';
+    setTimeout(() => { msg.innerHTML = ''; }, 5000);
+
+    // Scroll al muro
+    document.getElementById('muro-grid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ===== SISTEMA DE CÓDIGOS LOCKER =====
+  const codigosValidos = {
+    'VIAJE1': {
+      locker: 'Locker #1 — Aeropuerto Jorge Chávez',
+      mensaje: '¡Encontraste el primer viaje ORKA! Eres parte del inicio de todo.',
+      cupon: 'ORKAPERU2026'
+    },
+    'VIAJE15': {
+      locker: 'Locker #15 — Larcomar, Miraflores',
+      mensaje: '¡Ya van 15 viajes marcados! Tu historia se une a la de otros viajeros valientes.',
+      cupon: 'ORKAVIAJE15'
+    },
+    'VIAJE23': {
+      locker: 'Locker #23 — Plaza de Armas, Cusco',
+      mensaje: '¡El mítico viaje #23! Este locker en Cusco ya es leyenda en la comunidad ORKA.',
+      cupon: 'ORKAINKA23'
+    }
+  };
+
+  function verificarCodigo() {
+    const input = document.getElementById('code-input');
+    const result = document.getElementById('code-result');
+    const codigo = input.value.trim().toUpperCase();
+
+    if (!codigo) {
+      result.innerHTML = `
+        <div class="result-error">
+          <p>⚠️ Ingresa el código que encontraste en el locker. <span>Pista: sigue a @ORKAperu en TikTok e Instagram para descubrir los códigos ocultos.</span></p>
+        </div>`;
+      return;
+    }
+
+    if (codigosValidos[codigo]) {
+      const info = codigosValidos[codigo];
+      result.innerHTML = `
+        <div class="result-success">
+          <h4>🎉 ¡Código válido! Bienvenido a la historia ORKA.</h4>
+          <p><strong>${info.locker}</strong></p>
+          <p>${info.mensaje}</p>
+          <p style="margin-bottom: 0.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.5);">TU CUPÓN DE DESCUENTO EXCLUSIVO:</p>
+          <span class="coupon-code">${info.cupon}</span>
+          <p style="margin-top: 0.75rem; font-size: 0.8rem; color: rgba(255,255,255,0.5);">Úsalo al comprar en orkamochilas.pe · Válido hasta diciembre 2026</p>
+        </div>`;
+    } else {
+      result.innerHTML = `
+        <div class="result-error">
+          <p>❌ Código no válido. <span>Pista:</span> Los códigos ORKA se encuentran en los lockers físicos de Larcomar, el Aeropuerto Jorge Chávez y la Plaza de Armas de Cusco. También puedes seguir las pistas en el <span>TikTok e Instagram</span> de la campaña #ORKANoSigasRutasFijas.</p>
+        </div>`;
+    }
+  }
+
+  // Enter key en input de código
+  document.getElementById('code-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') verificarCodigo();
+  });
+
+  // ===== SUSCRIPCIÓN =====
+  function suscribirse() {
+    const email = document.getElementById('sub-email').value.trim();
+    const msg = document.getElementById('sub-msg');
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.innerHTML = '<span style="color: #fca5a5;">⚠️ Por favor ingresa un correo válido.</span>';
+      return;
+    }
+
+    msg.innerHTML = '✅ ¡Listo! Serás el primero en saber dónde aparece el próximo campamento secreto ORKA en el Perú.';
+    document.getElementById('sub-email').value = '';
+  }
+
+  // ===== MENÚ MÓVIL =====
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  function closeMobileMenu() {
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  // ===== SCROLL TOP BUTTON =====
+  const scrollBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 400) {
+      scrollBtn.classList.add('visible');
+    } else {
+      scrollBtn.classList.remove('visible');
+    }
+  });
+
+  // ===== FADE IN ON SCROLL =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ===== ANIMACIÓN CONTADOR HERO =====
+  function animateCounter(el, target, duration) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) {
+        el.textContent = target;
+        clearInterval(timer);
+      } else {
+        el.textContent = Math.floor(start);
+      }
+    }, 16);
+  }
+
+  const statEl = document.getElementById('stat-viajes');
+  const counterEl = document.getElementById('viaje-counter');
+  if (statEl) animateCounter(statEl, 247, 1800);
+</script>
+
+</body>
+</html>
